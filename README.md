@@ -17,3 +17,7 @@ approximately 79%, surpassing the minimum target of 70%. This
 study showcases the importance of what features are actually
 crucial in a movie’s successes and gives practical insights to the
 industry and studios.
+
+## Authors
+- Kawser Latif Kabbo
+- Sarjil Hasan
