@@ -10,7 +10,11 @@ Built by **Kawser Latif Kabbo** and **Sarjil Hasan** for CSE427 (Machine Learnin
 
 ## Results
 
-Scores on 4,996 movies the models never saw. Revenue is predicted on a log scale, so RMSE and MAE are in log units.
+All scores are for 4,996 movies the models never saw.
+
+### Predicting the amount
+
+Revenue is predicted on a log scale, so RMSE and MAE are in log units.
 
 | Model | R² | RMSE | MAE |
 |---|---|---|---|
@@ -23,16 +27,34 @@ Scores on 4,996 movies the models never saw. Revenue is predicted on a log scale
 
 In plain terms, half of XGBoost's estimates are within a factor of 2.3 of the real revenue.
 
-### How far can that score be trusted?
+### Predicting the revenue band
+
+Accuracy and F1 need categories, so each movie is also placed in one of four bands: under $1M, $1M to $10M, $10M to $100M, and over $100M. A prediction is correct when it lands in the same band as the real revenue.
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| **XGBoost** | **71.4%** | **0.721** | 0.671 | **0.691** |
+| Neural Network | 70.6% | 0.697 | **0.680** | 0.688 |
+| Random Forest | 69.2% | 0.711 | 0.648 | 0.671 |
+| Ridge Regression | 68.6% | 0.687 | 0.646 | 0.663 |
+| Linear Regression | 67.3% | 0.673 | 0.629 | 0.647 |
+| Decision Tree | 65.8% | 0.674 | 0.617 | 0.639 |
+| *Always the most common band* | *42.8%* | *0.107* | *0.250* | *0.150* |
+
+Precision, recall and F1 are averaged over the four bands with equal weight, so the few blockbusters count as much as the many small movies. XGBoost is at most one band off for 98.8% of the movies:
+
+<img src="docs/confusion_matrix.png" alt="Confusion matrix of XGBoost over the four revenue bands" width="520">
+
+### How far can these scores be trusted?
 
 About 10% of the movies in the source data have an impossible revenue, such as $1 or $23, because someone typed a placeholder or left out the zeros. Votes and popularity also only exist after a movie is out. We removed these one at a time:
 
-| XGBoost setup (each row adds to the one above) | R² | RMSE | Typical error |
-|---|---|---|---|
-| Main result | 0.799 | 1.931 | ×2.3 |
-| Only movies with a revenue of $1,000 or more | 0.742 | 1.532 | ×2.1 |
-| Only information known before release | 0.700 | 1.651 | ×2.4 |
-| Train on movies up to 2018, predict 2019 to 2024 | 0.652 | 1.931 | ×3.3 |
+| XGBoost setup (each row adds to the one above) | R² | RMSE | Accuracy | F1 | Typical error |
+|---|---|---|---|---|---|
+| Main result | 0.799 | 1.931 | 71.4% | 0.691 | ×2.3 |
+| Only movies with a revenue of $1,000 or more | 0.742 | 1.532 | 70.3% | 0.706 | ×2.1 |
+| Only information known before release | 0.700 | 1.651 | 66.9% | 0.656 | ×2.4 |
+| Train on movies up to 2018, predict 2019 to 2024 | 0.652 | 1.931 | 66.2% | 0.588 | ×3.3 |
 
 Removing the impossible revenues cuts the error by a fifth. R² still drops, because it measures the error against how spread out the revenues are, and those entries spread them out. Overall, the model is good at estimating revenue from a movie's public record, and weaker as a real forecast.
 
