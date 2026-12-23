@@ -12,14 +12,11 @@ from pathlib import Path
 import pandas as pd
 
 COLUMNS = [
-    "title", "release_date", "revenue", "budget", "runtime", "original_language", "genres",
-    "production_companies", "production_countries", "cast", "director",
+    "title", "release_date", "revenue", "budget", "runtime", "original_language", "spoken_languages", "genres",
+    "keywords", "certification_us", "production_companies", "production_countries",
+    "cast", "director", "writers", "producers", "music_composer", "director_of_photography",
     "popularity", "vote_count", "vote_average", "imdb_rating", "imdb_votes",
 ]
-
-
-def first_three(names):
-    return ", ".join(names.split(", ")[:3]) if isinstance(names, str) else names
 
 
 def main(source):
@@ -30,7 +27,7 @@ def main(source):
 
     movies = pd.concat(parts).sort_values(["release_date", "title"], kind="stable")
     movies = movies.drop_duplicates(["title", "release_date"])
-    movies["cast"] = movies["cast"].map(first_three)  # only the first three names are used
+    movies["cast"] = movies["cast"].str.split(", ").str[:15].str.join(", ")  # keeps the file small
     target = Path(__file__).with_name("movies.csv.gz")
     movies.to_csv(target, index=False)
     print(f"Saved {len(movies):,} movies to {target}")

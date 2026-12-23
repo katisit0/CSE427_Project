@@ -14,34 +14,34 @@ Scores on 4,996 movies the models never saw. Revenue is predicted on a log scale
 
 | Model | R² | RMSE | MAE |
 |---|---|---|---|
-| **XGBoost** | **0.785** | **1.995** | **1.318** |
-| Random Forest | 0.770 | 2.064 | 1.379 |
-| Neural Network | 0.751 | 2.148 | 1.476 |
-| Ridge Regression | 0.733 | 2.225 | 1.576 |
-| Linear Regression | 0.733 | 2.226 | 1.576 |
-| Decision Tree | 0.618 | 2.661 | 1.799 |
+| **XGBoost** | **0.799** | **1.931** | **1.269** |
+| Random Forest | 0.786 | 1.992 | 1.332 |
+| Neural Network | 0.778 | 2.031 | 1.345 |
+| Ridge Regression | 0.769 | 2.067 | 1.417 |
+| Linear Regression | 0.754 | 2.137 | 1.494 |
+| Decision Tree | 0.738 | 2.206 | 1.507 |
 
-In plain terms, half of XGBoost's estimates are within a factor of 2.4 of the real revenue.
+In plain terms, half of XGBoost's estimates are within a factor of 2.3 of the real revenue.
 
 ### How far can that score be trusted?
 
-The main result uses vote counts and popularity, which only exist after a movie is out, and some revenue entries in the source data are clearly wrong. We removed these advantages one at a time:
+About 10% of the movies in the source data have an impossible revenue, such as $1 or $23, because someone typed a placeholder or left out the zeros. Votes and popularity also only exist after a movie is out. We removed these one at a time:
 
-| XGBoost setup (each row adds to the one above) | R² | Typical error |
-|---|---|---|
-| Main result | 0.785 | ×2.4 |
-| Only movies with a revenue of $1,000 or more | 0.725 | ×2.2 |
-| Only information known before release | 0.665 | ×2.6 |
-| Train on movies up to 2018, predict 2019 to 2024 | 0.619 | ×3.4 |
+| XGBoost setup (each row adds to the one above) | R² | RMSE | Typical error |
+|---|---|---|---|
+| Main result | 0.799 | 1.931 | ×2.3 |
+| Only movies with a revenue of $1,000 or more | 0.742 | 1.532 | ×2.1 |
+| Only information known before release | 0.700 | 1.651 | ×2.4 |
+| Train on movies up to 2018, predict 2019 to 2024 | 0.652 | 1.931 | ×3.3 |
 
-So the model is good at estimating revenue from a movie's public record, and weaker as a real forecast.
+Removing the impossible revenues cuts the error by a fifth. R² still drops, because it measures the error against how spread out the revenues are, and those entries spread them out. Overall, the model is good at estimating revenue from a movie's public record, and weaker as a real forecast.
 
 ## How it works
 
 1. **Data:** movies released up to the end of 2024 with a known revenue. Revenue is log-transformed because a few blockbusters earn far more than everything else.
-2. **Features (37):** genres, runtime, budget, release date and season, language and country, popularity and vote count, plus how much other movies by the same director, cast and production companies earned.
-3. **No leakage from the target:** the data is split before encoding, and the revenue averages for directors, cast and companies are computed out-of-fold, so a movie's own revenue never ends up in its features.
-4. **Models:** linear and ridge regression, decision tree, random forest, XGBoost and a neural network, all scored on the same test set.
+2. **Features (184):** budget (also compared with other budgets of its time), release date, runtime, genres, languages, countries, votes and ratings, plus a track record for the director, cast, writers, producers, companies, keywords and film series: how much their other movies earned.
+3. **No leakage from the target:** the data is split before encoding, and track records are computed out-of-fold, so a movie's own revenue never ends up in its features.
+4. **Models:** linear and ridge regression, decision tree, random forest, XGBoost and a neural network. Their settings were chosen with cross-validation on the training movies only, and all are scored on the same test movies.
 
 ## Run it
 
@@ -54,18 +54,18 @@ pip install -r requirements.txt
 jupyter notebook project.ipynb
 ```
 
-The data is included, and the whole notebook runs in about two minutes on a laptop.
+The data is included, and the whole notebook runs in about four minutes on a laptop.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `project.ipynb` | The full analysis with its outputs |
-| `data/movies.csv.gz` | The 24,976 movies used (2.3 MB) |
+| `data/movies.csv.gz` | The 24,976 movies used (6.6 MB) |
 | `data/prepare_data.py` | Recreates that file from the Kaggle download |
 | `report.pdf` | The original course report |
 
-The report describes the first version of the project, which used an older copy of the dataset, so its numbers differ slightly (XGBoost R² 0.794). In its results table, the neural network's MAE and MSE are swapped.
+The report describes the first version of the project, which used an older copy of the dataset and simpler features, so its numbers differ (XGBoost R² 0.794). In its results table, the neural network's MAE and MSE are swapped.
 
 ## Data source
 
